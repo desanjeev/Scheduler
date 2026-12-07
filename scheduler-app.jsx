@@ -118,8 +118,8 @@ function PageHeader({ tab, setTab }) {
   );
 }
 
-/* Toolbar — today, arrows, date label, search, filter, view select, check routes */
-function Toolbar({ view, setView, date, setDate, goToday, groupOpen, setGroupOpen, routePanelOpen, onCheckRoutes }) {
+/* Toolbar — today, arrows, date label, search, filter, view select */
+function Toolbar({ view, setView, date, setDate, goToday, groupOpen, setGroupOpen }) {
   const nav = (dir) => {
     if (view === 'Day')   setDate(addDays(date, dir));
     else if (view === 'Week') setDate(addDays(date, dir * 7));
@@ -203,28 +203,6 @@ function Toolbar({ view, setView, date, setDate, goToday, groupOpen, setGroupOpe
           </button>
         ))}
       </div>
-
-      {/* Check Routes button */}
-      <button
-        onClick={() => { if (view !== 'Day') setView('Day'); onCheckRoutes && onCheckRoutes(); }}
-        style={{
-          height: 30, padding: '0 12px',
-          background: routePanelOpen ? 'var(--color-brand-600)' : '#fff',
-          color: routePanelOpen ? '#fff' : 'var(--color-fg)',
-          border: routePanelOpen ? 'none' : '1px solid var(--color-border-strong)',
-          borderRadius: 6, fontSize: 12, fontWeight: 500,
-          cursor: 'pointer', fontFamily: 'inherit',
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-          transition: 'all var(--dur-fast) var(--ease-out)',
-          boxShadow: routePanelOpen ? '0 1px 4px rgba(14,116,144,0.25)' : 'none',
-        }}
-      >
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-          <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-        </svg>
-        Check Routes
-      </button>
-
     </div>
   );
 }
@@ -328,7 +306,6 @@ function App() {
   const toggleGroup = (key) => setGroups(prev => ({ ...prev, [key]: !prev[key] }));
   // { [techId]: { date: string, snapshot: Task[] } } — persists which techs are marked out
   const [markedOut, setMarkedOut] = useState({});
-  const [routePanelOpen, setRoutePanelOpen] = useState(false);
 
   const [addrModes, setAddrModes] = useState(() => {
     const out = {};
@@ -429,22 +406,6 @@ function App() {
     setTimeout(() => setToast(t => (t && t.msg === msg) ? null : t), 5000);
   };
 
-  /* Apply optimized schedule — batch-update start times, offer undo */
-  const applyOptimization = (updates) => {
-    const before = updates.map(u => ({ id: u.id, oldStart: u.oldStart }));
-    setTasks(ts => ts.map(t => {
-      const u = updates.find(x => x.id === t.id);
-      return u ? { ...t, start: u.newStart } : t;
-    }));
-    showToast(
-      `Auto-sequence applied · ${updates.length} task${updates.length !== 1 ? 's' : ''} rescheduled`,
-      () => setTasks(ts => ts.map(t => {
-        const b = before.find(x => x.id === t.id);
-        return b ? { ...t, start: b.oldStart } : t;
-      }))
-    );
-  };
-
   const goToday = () => setDate(new Date(TODAY));
   const handleDayClick = (d) => { setDate(d); setView('Day'); };
 
@@ -463,10 +424,8 @@ function App() {
         date={date} setDate={setDate}
         goToday={goToday}
         groupOpen={groupOpen} setGroupOpen={setGroupOpen}
-        routePanelOpen={routePanelOpen}
-        onCheckRoutes={() => setRoutePanelOpen(o => !o)}
       />
-      {/* Calendar + Route panel side-by-side */}
+      {/* Calendar */}
       <div style={{ flex: 1, display: 'flex', minHeight: 0, overflow: 'hidden' }}>
         {/* Calendar column */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
@@ -475,16 +434,6 @@ function App() {
           {view === 'Month' && <MonthView date={date} onDayClick={handleDayClick} onCardClick={setModalTask} />}
           <StatusLegend />
         </div>
-        {/* Route panel */}
-        {routePanelOpen && (
-          <RoutePanel
-            tasks={tasks}
-            date={date}
-            onClose={() => setRoutePanelOpen(false)}
-            onApply={applyOptimization}
-            showToast={showToast}
-          />
-        )}
       </div>
     </div>
   );
