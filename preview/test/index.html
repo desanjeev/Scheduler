@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Task Scheduler — Swivl</title>
+<link rel="stylesheet" href="colors_and_type.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #FAFAFA; font-family: var(--font-sans); color: var(--color-fg); -webkit-font-smoothing: antialiased; }
+  #root { min-height: 100vh; }
+
+  /* ── buttons ── */
+  .btn-icon {
+    width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    cursor: pointer; color: var(--color-fg-muted); transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .btn-icon:hover { background: var(--color-bg-subtle); border-color: var(--color-zinc-300); }
+  .btn-icon.active { background: var(--color-brand-50); border-color: var(--color-brand-600); color: var(--color-brand-700); }
+
+  .btn-text {
+    height: 32px; padding: 0 12px; font-size: 13px; font-weight: 500; font-family: var(--font-sans);
+    background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    color: var(--color-fg); cursor: pointer; transition: background var(--dur-fast) var(--ease-out);
+  }
+  .btn-text:hover { background: var(--color-bg-subtle); }
+
+  .btn-primary {
+    height: 36px; padding: 0 14px; font-size: 13px; font-weight: 500; font-family: var(--font-sans);
+    background: var(--color-brand-600); color: #fff; border: none; border-radius: var(--radius-md);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .btn-primary:hover { background: var(--color-brand-700); }
+
+  /* ── tabs ── */
+  .tab {
+    padding: 10px 2px; margin-right: 24px; font-size: 14px; font-weight: 500; color: var(--color-fg-subtle);
+    border: none; border-bottom: 2px solid transparent; cursor: pointer; transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    background: none; font-family: var(--font-sans); outline: none;
+  }
+  .tab:hover { color: var(--color-fg); }
+  .tab.active { color: var(--color-fg); border-bottom-color: var(--color-brand-600); }
+
+  /* ── select ── */
+  .range-select {
+    height: 32px; padding: 0 10px 0 12px; font-size: 13px; font-weight: 500; font-family: var(--font-sans);
+    background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+    color: var(--color-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+  .range-select:hover { background: var(--color-bg-subtle); }
+
+  /* ── sidebar nav item ── */
+  .nav-item {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-md); color: var(--color-zinc-500); cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .nav-item:hover { background: var(--color-bg-muted); color: var(--color-fg); }
+  .nav-item.active { background: var(--color-zinc-900); color: #fff; }
+
+  /* ── task card ── */
+  .task-card {
+    cursor: pointer;
+    transition: box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  .task-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); transform: translateY(-1px); }
+
+  /* ── address toggle (segmented) ── */
+  .addr-seg {
+    display: inline-flex; padding: 2px; background: var(--color-zinc-100); border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+  }
+  .addr-seg-btn {
+    width: 26px; height: 22px; border: none; background: transparent; border-radius: 4px;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    color: var(--color-zinc-500); transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+  .addr-seg-btn.active { background: #fff; color: var(--color-brand-700); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+  .addr-seg-btn:hover:not(.active) { color: var(--color-fg); }
+
+  /* ── timeline grid helpers ──
+     .scroll-x is the main calendar scroll area — scrolls horizontally AND
+     vertically so sticky children (hour header, Unassigned row) pin to
+     its visible edges while the chrome above scrolls out of view. */
+  .scroll-x {
+    overflow: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .scroll-x::-webkit-scrollbar { height: 10px; width: 10px; }
+  .scroll-x::-webkit-scrollbar-track { background: transparent; }
+  .scroll-x::-webkit-scrollbar-thumb { background: var(--color-zinc-200); border-radius: 5px; }
+  .scroll-x::-webkit-scrollbar-thumb:hover { background: var(--color-zinc-300); }
+
+  /* Collapse TopBar + PageHeader when calendar is scrolled.
+     Uses max-height + opacity so the tabs/title animate out smoothly.
+     flex-shrink: 0 keeps the natural height against .scroll-x (flex: 1). */
+  .collapsible-chrome {
+    max-height: 400px; opacity: 1;
+    overflow: hidden;
+    flex: 0 0 auto;
+    transition: max-height .25s ease, opacity .18s ease;
+    will-change: max-height, opacity;
+  }
+  .scroll-collapsed .collapsible-chrome {
+    max-height: 0 !important;
+    opacity: 0 !important;
+  }
+
+  /* row hover on tech row label */
+  .tech-row-label:hover .addr-seg { opacity: 1; }
+  .addr-seg { opacity: 0.85; transition: opacity var(--dur-fast) var(--ease-out); }
+
+  /* current-time line — single element spanning all rows */
+  .now-line {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: var(--color-danger-500); z-index: 5;
+    pointer-events: none;
+  }
+  .now-line::before {
+    content: ''; position: absolute; top: 0; left: -4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--color-danger-500);
+  }
+
+  /* animations */
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sheet-in { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes modal-in { from { transform: translateY(8px) scale(0.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  @keyframes toast-in { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+
+  /* modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: var(--color-scrim);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+    opacity: 0; pointer-events: none; transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-card {
+    width: 440px; max-width: calc(100vw - 32px); background: #fff;
+    border-radius: var(--radius-lg); box-shadow: var(--shadow-xl);
+    transform: translateY(8px); transition: transform var(--dur-base) var(--ease-out);
+  }
+  .modal-overlay.open .modal-card { transform: translateY(0); }
+
+  /* task card specifics */
+  .status-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 500; line-height: 1;
+  }
+
+  /* small square icon tile for status chips */
+  .status-tile {
+    width: 16px; height: 16px; border-radius: 3px;
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="scheduler-data.jsx?v=30"></script>
+<script type="text/babel" src="scheduler-cards.jsx?v=34"></script>
+<script type="text/babel" src="scheduler-interactions.jsx?v=97"></script>
+<script type="text/babel" src="scheduler-views.jsx?v=38"></script>
+<script type="text/babel" src="scheduler-app.jsx?v=33"></script>
+</body>
+</html>
