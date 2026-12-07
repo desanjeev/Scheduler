@@ -1,0 +1,234 @@
+/* ============================================================
+   Swivl Design System — Tokens
+   ------------------------------------------------------------
+   Sources (extracted April 2026):
+     • "Swivl - Theme.fig"  (theme pages empty at export time)
+     • "NEW Swivl - Component Lib.fig"  (80 pages, 74k nodes)
+   All values below correspond to hex codes used ≥40× in the
+   component library. Neutrals are the Zinc scale; brand primary
+   is Swivl Teal (`#0E7490`); accent / links / violet badges use
+   Violet 500/700.
+   ============================================================ */
+
+/* -- Typeface ------------------------------------------------ */
+@font-face {
+  font-family: 'Geist';
+  src: url('fonts/Geist-VariableFont_wght.ttf') format('truetype-variations'),
+       url('fonts/Geist-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* ============================================================
+     COLORS — Swivl brand + Zinc neutrals + semantic status
+     ============================================================ */
+
+  /* Brand — Swivl Teal (primary button bg, logo wordmark) */
+  --color-brand-50:   #ECFEFF;
+  --color-brand-100:  #CFFAFE;   /* teal badge bg */
+  --color-brand-200:  #A5F3FC;
+  --color-brand-300:  #67E8F9;   /* decorative accent (41× usage) */
+  --color-brand-400:  #22D3EE;
+  --color-brand-500:  #0891B2;
+  --color-brand-600:  #0E7490;   /* primary — buttons, logo, links when teal */
+  --color-brand-700:  #155E75;
+  --color-brand-800:  #164E63;
+  --color-brand-900:  #083344;
+
+  /* Legacy — Violet. Kept for backward compatibility with older components
+     and screens that haven't been re-themed yet. DO NOT introduce net-new
+     violet: use Teal for primary and Zinc for neutrals. These tokens only
+     exist so existing references keep resolving until swapped. */
+  --color-legacy-50:  #FAF5FF;
+  --color-legacy-100: #F3E8FF;
+  --color-legacy-200: #E9D5FF;
+  --color-legacy-300: #D8B4FE;
+  --color-legacy-400: #C084FC;
+  --color-legacy-500: #9747FF;
+  --color-legacy-600: #8A38F5;
+  --color-legacy-700: #6D28D9;
+  --color-legacy-800: #5B21B6;
+  --color-legacy-900: #4C1D95;
+
+  /* Aliases — so `--color-accent-*` references still resolve during migration */
+  --color-accent-50:  var(--color-legacy-50);
+  --color-accent-100: var(--color-legacy-100);
+  --color-accent-200: var(--color-legacy-200);
+  --color-accent-300: var(--color-legacy-300);
+  --color-accent-400: var(--color-legacy-400);
+  --color-accent-500: var(--color-legacy-500);
+  --color-accent-600: var(--color-legacy-600);
+  --color-accent-700: var(--color-legacy-700);
+  --color-accent-800: var(--color-legacy-800);
+  --color-accent-900: var(--color-legacy-900);
+
+  /* Logo yellow dot */
+  --color-dot:        #FACC15;
+
+  /* Neutrals — Zinc scale (the dominant neutral in the file) */
+  --color-white:      #FFFFFF;
+  --color-zinc-50:    #FAFAFA;   /* page bg, grey badge bg */
+  --color-zinc-100:   #F4F4F5;   /* section bg */
+  --color-zinc-200:   #E4E4E7;   /* border (most-used stroke in file) */
+  --color-zinc-300:   #D4D4D8;
+  --color-zinc-400:   #A1A1AA;   /* input border */
+  --color-zinc-500:   #71717A;   /* muted text, placeholder */
+  --color-zinc-600:   #52525B;
+  --color-zinc-700:   #3F3F46;
+  --color-zinc-800:   #27272A;
+  --color-zinc-900:   #18181B;   /* primary text */
+  --color-zinc-950:   #09090B;
+
+  /* Surfaces */
+  --color-bg:            var(--color-white);
+  --color-bg-subtle:     var(--color-zinc-50);
+  --color-bg-muted:      var(--color-zinc-100);
+  --color-border:        var(--color-zinc-200);
+  --color-border-strong: var(--color-zinc-400);
+
+  /* Text */
+  --color-fg:            var(--color-zinc-900);
+  --color-fg-muted:      var(--color-zinc-700);
+  --color-fg-subtle:     var(--color-zinc-500);
+  --color-fg-disabled:   var(--color-zinc-400);
+
+  /* Semantic — exact hex from Badge components */
+  --color-success:       #15803D;   /* green text */
+  --color-success-bg:    #F0FDF4;   /* green badge bg */
+  --color-success-200:   #BBF7D0;
+
+  --color-warning:       #B45309;   /* orange text */
+  --color-warning-bg:    #FFFBEB;   /* orange badge bg */
+
+  --color-danger:        #B91C1C;   /* red text / required asterisk */
+  --color-danger-500:    #DC2626;   /* stronger red */
+  --color-danger-bg:     #FEF2F2;   /* red badge bg */
+
+  --color-info:          var(--color-brand-700);
+  --color-info-bg:       var(--color-brand-50);
+
+  /* Link — teal by default. Keep brand consistent. */
+  --color-link:          var(--color-brand-700);
+  --color-link-hover:    var(--color-brand-800);
+
+  /* Overlay */
+  --color-scrim:         rgba(24, 24, 27, 0.48);
+
+  /* ============================================================
+     TYPE — Geist (primary, 4 weights).
+     Inter + Roboto appear in historical/archive frames only.
+     ============================================================ */
+  --font-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Sizes observed in the file (rounded) */
+  --fs-xs:   12px;   /* badge, helper, label small */
+  --fs-sm:   13px;
+  --fs-base: 14px;   /* body, input, button label */
+  --fs-md:   16px;   /* menu items, body-lg */
+  --fs-lg:   18px;
+  --fs-xl:   20px;
+  --fs-2xl:  24px;   /* h3 */
+  --fs-3xl:  28px;   /* h2 — "Set of Rules" */
+  --fs-4xl:  30px;   /* h1 */
+  --fs-5xl:  36px;
+
+  --lh-xs:    16px;
+  --lh-base:  20px;
+  --lh-md:    24px;
+  --lh-lg:    28px;
+  --lh-xl:    36px;
+
+  --fw-regular:  400;
+  --fw-medium:   500;
+  --fw-semibold: 600;
+  --fw-bold:     700;
+
+  --tracking-tight:  -0.01em;
+  --tracking-normal: 0;
+
+  /* ============================================================
+     SPACING (4-pt)
+     ============================================================ */
+  --sp-0:  0;
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-7:  32px;
+  --sp-8:  40px;
+  --sp-9:  48px;
+  --sp-10: 64px;
+  --sp-11: 80px;
+  --sp-12: 96px;
+
+  /* ============================================================
+     RADII — small radii dominate (primary button is 4, input 6)
+     ============================================================ */
+  --radius-xs:   2px;   /* Master Component frame */
+  --radius-sm:   4px;   /* primary button */
+  --radius-md:   6px;   /* input, select */
+  --radius-lg:   8px;   /* card */
+  --radius-xl:  12px;
+  --radius-2xl: 16px;
+  --radius-pill: 9999px;
+
+  /* ============================================================
+     ELEVATION — observed shadow recipes
+     ============================================================ */
+  --shadow-xs:    0 1px 2px 0 rgba(0,0,0,0.05);                                   /* cards, rules frames */
+  --shadow-sm:    0 1px 3px 0 rgba(0,0,0,0.10), 0 1px 2px 0 rgba(0,0,0,0.06);
+  --shadow-md:    0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -2px rgba(0,0,0,0.06);
+  --shadow-lg:    0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -4px rgba(0,0,0,0.05);
+  --shadow-xl:    0 20px 25px -5px rgba(0,0,0,0.10), 0 8px 10px -6px rgba(0,0,0,0.05);
+  --shadow-focus: 0 0 0 3px rgba(14,116,144,0.28);
+  --shadow-focus-accent: 0 0 0 3px rgba(151,71,255,0.28);
+  --shadow-focus-danger: 0 0 0 3px rgba(220,38,38,0.22);
+
+  /* ============================================================
+     MOTION
+     ============================================================ */
+  --ease-out:    cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast:    120ms;
+  --dur-base:    180ms;
+  --dur-slow:    280ms;
+
+  /* ============================================================
+     CONTROL heights (from Button / Input components)
+     ============================================================ */
+  --ctl-h-xs:  24px;   /* XS icon button, badge */
+  --ctl-h-sm:  32px;
+  --ctl-h-md:  40px;   /* default web button + input */
+  --ctl-h-lg:  48px;   /* mWeb button + input */
+  --ctl-px-md: 16px;   /* default button horizontal padding */
+  --ctl-px-in: 12px;   /* default input horizontal padding */
+}
+
+/* ============================================================
+   SEMANTIC TYPE CLASSES
+   ============================================================ */
+.h1, h1 { font: var(--fw-bold) var(--fs-4xl)/var(--lh-xl) var(--font-sans); letter-spacing: var(--tracking-tight); color: var(--color-fg); margin: 0; }
+.h2, h2 { font: var(--fw-bold) var(--fs-3xl)/var(--lh-xl) var(--font-sans); letter-spacing: var(--tracking-tight); color: var(--color-fg); margin: 0; }
+.h3, h3 { font: var(--fw-semibold) var(--fs-2xl)/var(--lh-lg) var(--font-sans); color: var(--color-fg); margin: 0; }
+.h4, h4 { font: var(--fw-semibold) var(--fs-xl)/var(--lh-lg) var(--font-sans); color: var(--color-fg); margin: 0; }
+.h5, h5 { font: var(--fw-semibold) var(--fs-lg)/var(--lh-md) var(--font-sans); color: var(--color-fg); margin: 0; }
+.p, p, body {
+  font: var(--fw-regular) var(--fs-base)/var(--lh-base) var(--font-sans);
+  color: var(--color-fg);
+}
+.text-sm    { font-size: var(--fs-sm); line-height: var(--lh-base); }
+.text-xs    { font-size: var(--fs-xs); line-height: var(--lh-xs); }
+.text-muted { color: var(--color-fg-muted); }
+.text-subtle{ color: var(--color-fg-subtle); }
+.label      { font: var(--fw-medium) var(--fs-base)/var(--lh-base) var(--font-sans); color: var(--color-fg); }
+.helper     { font: var(--fw-regular) var(--fs-xs)/var(--lh-xs) var(--font-sans); color: var(--color-fg-subtle); }
+.error      { font: var(--fw-regular) var(--fs-xs)/var(--lh-xs) var(--font-sans); color: var(--color-danger); }
+.link       { color: var(--color-link); text-decoration: none; font-weight: var(--fw-medium); }
+.link:hover { color: var(--color-link-hover); text-decoration: underline; }
+.code, code { font: var(--fw-regular) 0.92em/1.5 var(--font-mono); background: var(--color-bg-muted); padding: 2px 6px; border-radius: var(--radius-sm); color: var(--color-fg); }
