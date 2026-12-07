@@ -1,0 +1,121 @@
+# Publishes the site to GitHub Pages on every push.
+#   main            -> https://desanjeev.github.io/Scheduler/
+#   any other branch -> https://desanjeev.github.io/Scheduler/preview/<branch-name>/
+# Deleting a branch removes its preview.
+#
+# One-time setup: Settings -> Pages -> Source "Deploy from a branch",
+# Branch "gh-pages" / "(root)". The gh-pages branch is created by the first run.
+
+name: Deploy site and branch previews
+
+on:
+  push:
+    branches: ['**']
+  delete:
+
+permissions:
+  contents: write
+
+# One deploy at a time, so two pushes never overwrite each other's files.
+concurrency:
+  group: gh-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # Shows a "View deployment" button with the link on the run page
+    # and in the repo's Deployments list.
+    environment:
+      name: ${{ github.ref_name == 'main' && 'live' || 'preview' }}
+      url: ${{ steps.target.outputs.url }}
+    steps:
+      - name: Check out the pushed branch
+        uses: actions/checkout@v4
+
+      - name: Work out where this branch is published
+        id: target
+        run: |
+          base="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          if [ "$GITHUB_REF_NAME" = "main" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+            echo "url=$base/" >> "$GITHUB_OUTPUT"
+          else
+            slug=$(echo "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
+            echo "dir=preview/$slug" >> "$GITHUB_OUTPUT"
+            echo "url=$base/preview/$slug/" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect the site files
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'README.md' ./ "$RUNNER_TEMP/site/"
+
+      - name: Publish to the gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ${{ runner.temp }}/site
+          destination_dir: ${{ steps.target.outputs.dir }}
+          keep_files: true          # keep main and the other previews in place
+          commit_message: "Deploy ${{ github.ref_name }}"
+
+      - name: Print the preview link
+        if: success()
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        run: |
+          echo "=============================================="
+          echo " Preview ready for ${GITHUB_REF_NAME}"
+          echo " ${URL}"
+          echo "=============================================="
+          echo "::notice title=Preview link::${URL}"
+          {
+            echo "### Preview ready"
+            echo ""
+            echo "**Branch:** \`${GITHUB_REF_NAME}\`  "
+            echo "**Link:** ${URL}  "
+            echo "**Commit:** ${GITHUB_SHA::7}"
+            echo ""
+            echo "It can take a minute or two to appear."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Add the link to the commit on GitHub
+        if: success()
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        with:
+          script: |
+            await github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: `Preview ready for \`${context.ref.replace('refs/heads/', '')}\`: ${process.env.URL}`,
+            });
+
+  remove-preview:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: Delete this branch's preview folder
+        env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          slug=$(echo "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
+          if [ -d "preview/$slug" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git rm -rq "preview/$slug"
+            git commit -m "Remove preview for $BRANCH"
+            git push
+          else
+            echo "No preview found for $BRANCH"
+          fi
