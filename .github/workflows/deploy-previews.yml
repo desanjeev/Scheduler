@@ -25,6 +25,11 @@ jobs:
   deploy:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Shows a "View deployment" button with the link on the run page
+    # and in the repo's Deployments list.
+    environment:
+      name: ${{ github.ref_name == 'main' && 'live' || 'preview' }}
+      url: ${{ steps.target.outputs.url }}
     steps:
       - name: Check out the pushed branch
         uses: actions/checkout@v4
@@ -57,10 +62,39 @@ jobs:
           keep_files: true          # keep main and the other previews in place
           commit_message: "Deploy ${{ github.ref_name }}"
 
-      - name: Show the link
+      - name: Print the preview link
+        if: success()
+        env:
+          URL: ${{ steps.target.outputs.url }}
         run: |
-          echo "### Live at ${{ steps.target.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "It can take a minute or two to appear." >> "$GITHUB_STEP_SUMMARY"
+          echo "=============================================="
+          echo " Preview ready for ${GITHUB_REF_NAME}"
+          echo " ${URL}"
+          echo "=============================================="
+          echo "::notice title=Preview link::${URL}"
+          {
+            echo "### Preview ready"
+            echo ""
+            echo "**Branch:** \`${GITHUB_REF_NAME}\`  "
+            echo "**Link:** ${URL}  "
+            echo "**Commit:** ${GITHUB_SHA::7}"
+            echo ""
+            echo "It can take a minute or two to appear."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Add the link to the commit on GitHub
+        if: success()
+        uses: actions/github-script@v7
+        env:
+          URL: ${{ steps.target.outputs.url }}
+        with:
+          script: |
+            await github.rest.repos.createCommitComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              commit_sha: context.sha,
+              body: `Preview ready for \`${context.ref.replace('refs/heads/', '')}\`: ${process.env.URL}`,
+            });
 
   remove-preview:
     if: github.event_name == 'delete' && github.event.ref_type == 'branch'
